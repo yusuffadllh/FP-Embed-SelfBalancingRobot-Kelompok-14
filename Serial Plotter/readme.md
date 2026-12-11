@@ -12,11 +12,15 @@
 
 ### Anggota Kelompok
 
+<div align="center">
+
 | No. | Nama Lengkap | NRP |
 |:---:|---|:---:|
 | 1 | Yusuf Fadilah Pradana Utama | 5024241025 |
 | 2 | Athaya Ahmad Farrel Hatrian | 5024241068 |
 | 3 | Alvis Shohan Fawwaz Nizar | 5024241019 |
+
+</div>
 
 ---
 
@@ -40,6 +44,8 @@ Tujuan dari pembuatan proyek ini adalah:
 
 ### 2.3 Target Performa
 
+<div align="center">
+
 | Parameter | Target |
 |---|---|
 | Kemampuan balancing | [Target durasi] |
@@ -48,6 +54,8 @@ Tujuan dari pembuatan proyek ini adalah:
 | Kondisi robot | Tidak jatuh selama pengujian |
 | Permukaan lintasan | [Jenis permukaan] |
 
+</div>
+
 ---
 
 ## 3. Spesifikasi Hardware dan Bill of Materials (BOM)
@@ -55,6 +63,8 @@ Tujuan dari pembuatan proyek ini adalah:
 ### 3.1 Spesifikasi Hardware
 
 Berikut merupakan spesifikasi komponen yang digunakan dalam pembuatan Self-Balancing Robot.
+
+<div align="center">
 
 | No. | Komponen | Spesifikasi | Jumlah |
 |:---:|---|---|:---:|
@@ -72,7 +82,11 @@ Berikut merupakan spesifikasi komponen yang digunakan dalam pembuatan Self-Balan
 | 12 | Baterai Holder | Holder 18650 x2 Tipe Seri | 1 |
 | 13 | PCB | PCB 5cm x 7cm | 1 |
 
+</div>
+
 ### 3.2 Bill of Materials (BOM)
+
+<div align="center">
 
 | No. | Nama Komponen | Jumlah | Harga Satuan (Rp) | Subtotal (Rp) |
 |:---:|---|:---:|---:|---:|
@@ -90,11 +104,17 @@ Berikut merupakan spesifikasi komponen yang digunakan dalam pembuatan Self-Balan
 | 12 | Holder 18650 x2 Tipe Seri | 1 | Rp 6.000 | Rp 6.000 |
 | | **TOTAL BIAYA** | | | **Rp 284.000** |
 
+</div>
+
 ---
 
 ## 4. Arsitektur Sistem dan Wiring Diagram
 
 ### 4.1 Blok Diagram Sistem
+
+<div align="center">
+
+</div>
 
 Gambar berikut menunjukkan arsitektur umum sistem Self-Balancing Robot.
 
@@ -113,9 +133,17 @@ Gambar berikut menunjukkan arsitektur umum sistem Self-Balancing Robot.
 
 
 
+<div align="center">
+
+![Skematik Rangkaian](docs/images/wiring-diagram.png)
+
+</div>
+
 ### 4.3 Tabel Pinout
 
 Berikut merupakan konfigurasi pin yang digunakan pada rangkaian.
+
+<div align="center">
 
 | No. | Komponen | Pin Komponen | Pin Mikrokontroler |
 |:---:|---|---|---|
@@ -131,9 +159,13 @@ Berikut merupakan konfigurasi pin yang digunakan pada rangkaian.
 | 10 | Motor Driver 2 | A-IB | GPIO 33 |
 | 11 | Motor Driver 2 | GND | Common GND |
 
+</div>
+
 ### 4.4 Power Management
 
 Sistem catu daya dirancang untuk memisahkan kebutuhan daya logika dan daya motor agar gangguan listrik dari motor tidak memengaruhi kestabilan mikrokontroler dan sensor.
+
+<div align="center">
 
 | Bagian | Sumber Tegangan | Keterangan |
 |---|---|---|
@@ -142,12 +174,13 @@ Sistem catu daya dirancang untuk memisahkan kebutuhan daya logika dan daya motor
 | Motor Driver | Baterai 3,7v x2 | Daya motor |
 | Motor DC | Baterai 3,7v x2 | Daya aktuator |
 
+</div>
+
 **Skema distribusi daya:**
 
 - Baterai menjadi sumber daya utama sistem.
-- Jalur daya logika menggunakan regulator sesuai kebutuhan mikrokontroler dan sensor.
-- Jalur daya motor disalurkan ke motor driver sesuai spesifikasi motor.
-- Ground sistem harus memiliki referensi bersama (common ground).
+- Jalur daya logika menggunakan regulator/stepdown sesuai kebutuhan mikrokontroler dan sensor.
+- Ground sistem memiliki referensi bersama (common ground).
 
 ---
 
@@ -189,12 +222,16 @@ Keterangan:
 
 **Parameter Filtering:**
 
+<div align="center">
+
 | Parameter | Nilai |
 |---|---|
 | Metode filtering | [Metode] |
 | Koefisien α | [Nilai] |
 | Sampling time | [Nilai] ms |
 | Sensor IMU | [Tipe sensor] |
+
+</div>
 
 ### 5.2 Sistem Kontrol
 
@@ -224,6 +261,8 @@ Keterangan:
 
 #### Parameter Kontrol Akhir
 
+<div align="center">
+
 | Parameter | Nilai |
 |---|---:|
 | Kp | [Nilai] |
@@ -233,6 +272,8 @@ Keterangan:
 | Output PWM minimum | [Nilai] |
 | Output PWM maksimum | [Nilai] |
 | Sampling time | [Nilai] ms |
+
+</div>
 
 #### Proses Tuning
 
@@ -253,7 +294,16 @@ Proses tuning dilakukan melalui beberapa tahapan:
 
 Pengujian dilakukan untuk membandingkan pembacaan sudut dari accelerometer (raw) dengan hasil filtering.
 
+<div align="center">
+
+<!-- ================================================= -->
+<!-- 📷 INPUT GAMBAR DI SINI: Grafik Raw vs Filtered   -->
+<!-- Ganti path gambar di bawah ini                    -->
+<!-- ================================================= -->
+
 ![Grafik Raw vs Filtered](docs/images/angle-filtering.png)
+
+</div>
 
 **Analisis Grafik:**
 
@@ -261,7 +311,16 @@ Pengujian dilakukan untuk membandingkan pembacaan sudut dari accelerometer (raw)
 
 ### 6.2 Pengujian Respons Keseimbangan
 
+<div align="center">
+
+<!-- ================================================= -->
+<!-- 📷 INPUT GAMBAR DI SINI: Grafik Respons Sudut    -->
+<!-- Ganti path gambar di bawah ini                   -->
+<!-- ================================================= -->
+
 ![Grafik Respons Sudut](docs/images/balancing-response.png)
+
+</div>
 
 **Analisis Grafik:**
 
@@ -271,6 +330,8 @@ Pengujian dilakukan untuk membandingkan pembacaan sudut dari accelerometer (raw)
 
 Pengujian dilakukan untuk mengetahui kemampuan robot dalam mempertahankan keseimbangan ketika bergerak maju.
 
+<div align="center">
+
 | Percobaan | Jarak Tempuh (m) | Waktu (s) | Kecepatan (m/s) | Status |
 |:---:|---:|---:|---:|---|
 | 1 | [Jarak] | [Waktu] | [Kecepatan] | [Berhasil/Jatuh] |
@@ -279,6 +340,8 @@ Pengujian dilakukan untuk mengetahui kemampuan robot dalam mempertahankan keseim
 | 4 | [Jarak] | [Waktu] | [Kecepatan] | [Berhasil/Jatuh] |
 | 5 | [Jarak] | [Waktu] | [Kecepatan] | [Berhasil/Jatuh] |
 
+</div>
+
 **Perhitungan Kecepatan:**
 
 ```text
@@ -286,6 +349,8 @@ Kecepatan = Jarak Tempuh / Waktu Tempuh
 ```
 
 **Ringkasan Hasil Pengujian:**
+
+<div align="center">
 
 | Parameter | Hasil |
 |---|---|
@@ -297,11 +362,15 @@ Kecepatan = Jarak Tempuh / Waktu Tempuh
 | Kecepatan rata-rata | [Nilai] m/s |
 | Persentase keberhasilan | [Nilai] % |
 
+</div>
+
 ---
 
 ## 7. Analisis Kendala dan Evaluasi
 
 Selama proses perancangan, perakitan, dan pengujian, terdapat beberapa kendala teknis yang ditemukan.
+
+<div align="center">
 
 | No. | Kendala | Penyebab | Solusi yang Diterapkan |
 |:---:|---|---|---|
@@ -311,6 +380,8 @@ Selama proses perancangan, perakitan, dan pengujian, terdapat beberapa kendala t
 | 4 | Penurunan tegangan baterai | Beban motor menyebabkan voltage drop | [Solusi] |
 | 5 | Robot mengalami osilasi | Parameter kontrol belum optimal | [Solusi] |
 | 6 | [Kendala lainnya] | [Penyebab] | [Solusi] |
+
+</div>
 
 ### 7.1 Evaluasi Mekanis
 
@@ -344,15 +415,28 @@ Video berikut menunjukkan hasil implementasi dan pengujian Self-Balancing Robot.
 
 **Link Video Demonstrasi:** [Masukkan Link Google Drive / YouTube]
 
+<div align="center">
+
+<!-- ==================================================== -->
+<!-- 📷 INPUT GAMBAR DI SINI: Thumbnail Video Demonstrasi -->
+<!-- Ganti path gambar dan LINK_VIDEO di bawah ini        -->
+<!-- ==================================================== -->
+
 [![Video Demonstrasi](docs/images/video-thumbnail.png)](LINK_VIDEO)
 
+</div>
+
 ### 8.3 Dokumentasi Proyek
+
+<div align="center">
 
 | Dokumentasi | Gambar |
 |---|---|
 | Tampak depan robot | ![Tampak Depan](docs/images/front-view.jpg) |
 | Tampak samping robot | ![Tampak Samping](docs/images/side-view.jpg) |
 | Tampak keseluruhan | ![Tampak Keseluruhan](docs/images/final-robot.jpg) |
+
+</div>
 
 ---
 
