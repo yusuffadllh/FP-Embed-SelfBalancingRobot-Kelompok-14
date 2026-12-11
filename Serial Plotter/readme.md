@@ -191,25 +191,30 @@ Sistem catu daya dirancang untuk memisahkan kebutuhan daya logika dan daya motor
 
 ---
 
+
+
 ## 5. Implementasi Metode (Inti Teknis)
 
 ### 5.1 Data Akuisisi dan Filtering
 
-Sensor IMU digunakan untuk memperoleh informasi orientasi dan pergerakan robot melalui accelerometer dan gyroscope.
+Sensor IMU yang digunakan adalah MPU6050 untuk memperoleh informasi orientasi dan pergerakan robot melalui accelerometer dan gyroscope. Data sensor dibaca oleh ESP32 menggunakan komunikasi I2C.
 
 **Accelerometer:**
 - Mengukur percepatan pada sumbu X, Y, dan Z.
-- Digunakan untuk memperkirakan sudut kemiringan robot.
-- Memiliki kelemahan berupa noise akibat getaran dan percepatan gerak.
+- Digunakan untuk memperkirakan sudut kemiringan robot berdasarkan arah gravitasi.
+- Memiliki kelemahan berupa noise akibat getaran mekanis dan percepatan gerak robot.
 
 **Gyroscope:**
 - Mengukur kecepatan sudut pada sumbu X, Y, dan Z.
-- Digunakan untuk memperkirakan perubahan sudut berdasarkan integrasi kecepatan sudut.
+- Digunakan untuk memperkirakan perubahan sudut melalui integrasi kecepatan sudut terhadap waktu.
 - Memiliki kelemahan berupa drift akibat akumulasi kesalahan pembacaan.
+- Dilakukan kalibrasi untuk memperoleh nilai offset sensor sebelum sistem kontrol dijalankan.
 
 #### Metode Filtering
 
-Metode filtering yang digunakan adalah [Complementary Filter / Kalman Filter / Metode lainnya].
+Metode filtering yang digunakan adalah **Complementary Filter**. Metode ini menggabungkan data accelerometer dan gyroscope untuk memperoleh estimasi sudut kemiringan yang lebih stabil.
+
+Accelerometer digunakan sebagai referensi sudut berdasarkan gravitasi, sedangkan gyroscope digunakan untuk mendeteksi perubahan sudut secara responsif. Program juga menerapkan Low-Pass Filter pada data kecepatan sudut gyroscope untuk mengurangi noise sebelum digunakan dalam perhitungan kontrol.
 
 **Rumus Complementary Filter:**
 
@@ -218,44 +223,60 @@ Angle = α × (Angle_prev + Gyro × dt)
       + (1 - α) × AccelAngle
 ```
 
+**Rumus Low-Pass Filter Gyroscope:**
+
+```text
+RateFiltered = RateFiltered_prev
+             + β × (Rate - RateFiltered_prev)
+```
+
 Keterangan:
 
 - `Angle` : Sudut hasil filtering.
-- `α` : Koefisien filtering.
+- `α` : Koefisien Complementary Filter.
 - `Angle_prev` : Sudut hasil perhitungan sebelumnya.
 - `Gyro` : Kecepatan sudut dari gyroscope.
 - `dt` : Interval waktu pembacaan sensor.
 - `AccelAngle` : Sudut berdasarkan accelerometer.
+- `RateFiltered` : Kecepatan sudut hasil filtering.
+- `Rate` : Kecepatan sudut gyroscope sebelum filtering.
+- `β` : Koefisien Low-Pass Filter.
 
 **Parameter Filtering:**
 
-<div align="center">
-
 | Parameter | Nilai |
 |---|---|
-| Metode filtering | [Metode] |
-| Koefisien α | [Nilai] |
-| Sampling time | [Nilai] ms |
-| Sensor IMU | [Tipe sensor] |
-
-</div>
+| Metode filtering | Complementary Filter |
+| Koefisien α | 0,99 |
+| Koefisien Low-Pass Filter (β) | 0,25 |
+| Sensor IMU | MPU6050 |
+| Gyroscope Full Scale | ±500 °/s |
+| Accelerometer Full Scale | ±2 g |
+| Sampling time | 5 ms |
+| Frekuensi I2C | 400 kHz |
 
 ### 5.2 Sistem Kontrol
 
-Sistem kendali digunakan untuk mempertahankan posisi robot agar tetap tegak dengan mengatur kecepatan putaran kedua motor.
+Sistem kendali digunakan untuk mempertahankan posisi robot agar tetap tegak dengan mengatur arah dan kecepatan putaran kedua motor DC.
 
-Metode kontrol yang digunakan adalah **[PID / PD / LQR / Metode lainnya]**.
+Metode kontrol yang digunakan adalah **PID (Proportional-Integral-Derivative)**. Algoritma PID menghitung nilai koreksi berdasarkan selisih antara sudut aktual robot dengan titik keseimbangan yang telah ditentukan.
 
 #### Algoritma PID
 
-Persamaan dasar PID:
+Perhitungan error pada program:
 
 ```text
-Error = Setpoint - ActualAngle
+Error = ActualAngle - (Trim + Lean)
+```
+
+Perhitungan komponen PID:
+
+```text
+Integral = Integral_prev + Error × dt
 
 Output = Kp × Error
-       + Ki × Integral(Error)
-       + Kd × Derivative(Error)
+       + Ki × Integral
+       + Kd × RateFiltered
 ```
 
 Keterangan:
@@ -263,144 +284,82 @@ Keterangan:
 - `Kp` : Konstanta Proportional.
 - `Ki` : Konstanta Integral.
 - `Kd` : Konstanta Derivative.
-- `Error` : Selisih sudut target dan sudut aktual.
-- `Output` : Sinyal kendali motor.
+- `Error` : Selisih sudut aktual dengan target keseimbangan.
+- `ActualAngle` : Sudut aktual hasil filtering.
+- `Trim` : Koreksi sudut keseimbangan hasil kalibrasi.
+- `Lean` : Sudut kemiringan tambahan untuk perintah gerakan maju atau mundur.
+- `Integral` : Akumulasi error terhadap waktu.
+- `RateFiltered` : Kecepatan sudut gyroscope yang telah difilter.
+- `Output` : Nilai koreksi untuk pengendalian motor.
+
+Pada implementasinya, komponen derivative menggunakan kecepatan sudut gyroscope yang telah difilter, bukan perhitungan turunan numerik dari error.
+
+Program juga menerapkan pembatasan nilai integral (Integral Clamping) untuk mencegah akumulasi integral yang berlebihan.
 
 #### Parameter Kontrol Akhir
 
-<div align="center">
+Berikut merupakan nilai parameter default yang digunakan dalam program.
 
 | Parameter | Nilai |
 |---|---:|
-| Kp | [Nilai] |
-| Ki | [Nilai] |
-| Kd | [Nilai] |
-| Setpoint sudut | [Nilai]° |
-| Output PWM minimum | [Nilai] |
-| Output PWM maksimum | [Nilai] |
-| Sampling time | [Nilai] ms |
-
-</div>
+| Kp | 20,0 |
+| Ki | 2,0 |
+| Kd | 1,0 |
+| Setpoint / Trim | 0,0° |
+| Minimum PWM | 40 |
+| Maximum PWM | 190 |
+| Lean | 3,0° |
+| Turn Gain | 50,0 |
+| Sampling time | 5 ms |
+| PWM Frequency | 5.000 Hz |
+| PWM Resolution | 8 bit |
 
 #### Proses Tuning
 
 Proses tuning dilakukan melalui beberapa tahapan:
 
-1. Menentukan nilai awal parameter kontrol.
-2. Menguji respons robot ketika mengalami kemiringan.
+1. Menentukan nilai awal parameter kontrol berdasarkan konfigurasi default program.
+2. Menguji respons robot ketika mengalami perubahan sudut kemiringan.
 3. Menyesuaikan nilai Kp untuk memperoleh respons koreksi.
-4. Menyesuaikan nilai Kd untuk mengurangi osilasi.
-5. Menyesuaikan nilai Ki jika terdapat error steady-state yang perlu dikoreksi.
-6. Melakukan pengujian berulang hingga diperoleh keseimbangan yang stabil.
-
----
-
-## 6. Hasil Pengujian dan Data Eksperimen
-
-### 6.1 Pengujian Sensor dan Filtering
-
-Pengujian dilakukan untuk membandingkan pembacaan sudut dari accelerometer (raw) dengan hasil filtering.
-
-<div align="center">
-
-<!-- ================================================= -->
-<!-- 📷 INPUT GAMBAR DI SINI: Grafik Raw vs Filtered   -->
-<!-- Ganti path gambar di bawah ini                    -->
-<!-- ================================================= -->
-
-![Grafik Raw vs Filtered](docs/images/angle-filtering.png)
-
-</div>
-
-**Analisis Grafik:**
-
-[Jelaskan perbedaan pembacaan sudut raw dan filtered, tingkat noise, kestabilan pembacaan, serta pengaruh filtering terhadap sistem.]
-
-### 6.2 Pengujian Respons Keseimbangan
-
-<div align="center">
-
-<!-- ================================================= -->
-<!-- 📷 INPUT GAMBAR DI SINI: Grafik Respons Sudut    -->
-<!-- Ganti path gambar di bawah ini                   -->
-<!-- ================================================= -->
-
-![Grafik Respons Sudut](docs/images/balancing-response.png)
-
-</div>
-
-**Analisis Grafik:**
-
-[Jelaskan respons robot ketika mempertahankan keseimbangan, besarnya osilasi sudut, waktu pemulihan, dan kestabilan terhadap setpoint.]
-
-### 6.3 Pengujian Performa Lintasan
-
-Pengujian dilakukan untuk mengetahui kemampuan robot dalam mempertahankan keseimbangan ketika bergerak maju.
-
-<div align="center">
-
-| Percobaan | Jarak Tempuh (m) | Waktu (s) | Kecepatan (m/s) | Status |
-|:---:|---:|---:|---:|---|
-| 1 | [Jarak] | [Waktu] | [Kecepatan] | [Berhasil/Jatuh] |
-| 2 | [Jarak] | [Waktu] | [Kecepatan] | [Berhasil/Jatuh] |
-| 3 | [Jarak] | [Waktu] | [Kecepatan] | [Berhasil/Jatuh] |
-| 4 | [Jarak] | [Waktu] | [Kecepatan] | [Berhasil/Jatuh] |
-| 5 | [Jarak] | [Waktu] | [Kecepatan] | [Berhasil/Jatuh] |
-
-</div>
-
-**Perhitungan Kecepatan:**
-
-```text
-Kecepatan = Jarak Tempuh / Waktu Tempuh
-```
-
-**Ringkasan Hasil Pengujian:**
-
-<div align="center">
-
-| Parameter | Hasil |
-|---|---|
-| Total percobaan | [Jumlah] |
-| Percobaan berhasil | [Jumlah] |
-| Percobaan gagal | [Jumlah] |
-| Jarak terbaik | [Nilai] meter |
-| Waktu terbaik | [Nilai] detik |
-| Kecepatan rata-rata | [Nilai] m/s |
-| Persentase keberhasilan | [Nilai] % |
-
-</div>
+4. Menyesuaikan nilai Kd untuk membantu mengurangi osilasi.
+5. Menyesuaikan nilai Ki untuk mengoreksi kesalahan yang masih tersisa.
+6. Melakukan pengujian berulang hingga diperoleh keseimbangan yang lebih stabil.
 
 ---
 
 ## 7. Analisis Kendala dan Evaluasi
 
-Selama proses perancangan, perakitan, dan pengujian, terdapat beberapa kendala teknis yang ditemukan.
-
-<div align="center">
+Selama proses perancangan, perakitan, dan pengujian, terdapat beberapa kendala teknis yang ditemukan. Kendala tersebut berkaitan dengan aspek mekanis, elektronik, dan perangkat lunak.
 
 | No. | Kendala | Penyebab | Solusi yang Diterapkan |
 |:---:|---|---|---|
-| 1 | Deadzone motor | Motor tidak merespons PWM rendah | [Solusi] |
-| 2 | Getaran pada IMU | Getaran mekanis dari motor dan rangka | [Solusi] |
-| 3 | Titik berat terlalu tinggi | Distribusi massa komponen kurang optimal | [Solusi] |
-| 4 | Penurunan tegangan baterai | Beban motor menyebabkan voltage drop | [Solusi] |
-| 5 | Robot mengalami osilasi | Parameter kontrol belum optimal | [Solusi] |
-| 6 | [Kendala lainnya] | [Penyebab] | [Solusi] |
-
-</div>
+| 1 | Deadzone motor | Motor tidak merespons PWM pada nilai rendah. | Menerapkan fungsi kompensasi deadzone dengan pengaturan minimum PWM agar motor dapat bergerak pada nilai keluaran rendah. |
+| 2 | Getaran pada IMU | Getaran mekanis dari motor dan rangka memengaruhi pembacaan sensor. | Memasang sensor IMU pada dudukan yang kokoh serta menggunakan Complementary Filter dan Low-Pass Filter untuk mengurangi noise. |
+| 3 | Titik berat terlalu tinggi | Distribusi massa komponen kurang optimal. | Menempatkan baterai dan komponen yang lebih berat pada bagian bawah rangka agar titik berat robot lebih rendah. |
+| 4 | Penurunan tegangan baterai | Beban motor menyebabkan perubahan dan penurunan tegangan suplai. | Memisahkan jalur daya logika dan daya motor serta memasang kapasitor 470 µF pada jalur suplai. |
+| 5 | Robot mengalami osilasi | Parameter kontrol belum sesuai dengan karakteristik mekanis robot. | Melakukan penyesuaian parameter Kp, Ki, dan Kd secara bertahap. |
 
 ### 7.1 Evaluasi Mekanis
 
-[Jelaskan evaluasi struktur sasis, posisi baterai, posisi sensor IMU, distribusi berat, pemasangan motor, dan roda.]
+Evaluasi mekanis dilakukan terhadap struktur sasis, posisi baterai, posisi sensor IMU, distribusi berat, pemasangan motor, dan roda. Penempatan komponen berat pada bagian bawah rangka bertujuan untuk memperoleh distribusi massa yang lebih baik. Selain itu, pemasangan sensor IMU perlu diperhatikan agar sensor terpasang dengan kokoh dan tidak mudah mengalami pergeseran akibat getaran motor.
 
 ### 7.2 Evaluasi Elektronik
 
-[Jelaskan evaluasi sistem kelistrikan, kestabilan tegangan, wiring, motor driver, dan pembacaan sensor.]
+Evaluasi elektronik berfokus pada kestabilan sistem kelistrikan, koneksi wiring, pembacaan sensor, dan kinerja motor driver.
+
+Sistem menggunakan ESP32 sebagai mikrokontroler utama, MPU6050 sebagai sensor IMU, serta dua modul L9110S untuk mengendalikan motor DC kiri dan kanan.
+
+Distribusi daya menggunakan baterai 2x18650 sebagai sumber utama. Jalur daya logika menggunakan LM2596 yang diatur pada keluaran 5,0 V untuk ESP32, sedangkan jalur daya motor disalurkan melalui baterai menuju kedua motor driver.
+
+Kapasitor 470 µF dipasang pada jalur suplai untuk membantu meredam perubahan tegangan. Seluruh komponen menggunakan referensi ground yang sama (Common Ground).
 
 ### 7.3 Evaluasi Software
 
-[Jelaskan evaluasi algoritma filtering, parameter kontrol, sampling time, dan respons sistem.]
+Evaluasi perangkat lunak berfokus pada kestabilan pembacaan sensor, proses filtering, parameter kontrol, sampling time, dan respons motor.
+
+Complementary Filter digunakan untuk memperoleh estimasi sudut yang lebih stabil dengan menggabungkan data accelerometer dan gyroscope. Selain itu, Low-Pass Filter diterapkan pada data kecepatan sudut gyroscope untuk mengurangi noise.
+
+PID Controller dijalankan menggunakan interval kontrol sebesar 5 ms. Penyesuaian parameter kontrol dilakukan untuk memperoleh respons motor yang sesuai dengan perubahan sudut kemiringan robot.
 
 ---
 
@@ -410,26 +369,19 @@ Selama proses perancangan, perakitan, dan pengujian, terdapat beberapa kendala t
 
 Berdasarkan proses perancangan, implementasi, dan pengujian yang telah dilakukan, dapat disimpulkan bahwa:
 
-1. [Kesimpulan mengenai keberhasilan perancangan hardware.]
-2. [Kesimpulan mengenai implementasi sensor IMU dan filtering.]
-3. [Kesimpulan mengenai performa sistem kontrol.]
-4. [Kesimpulan mengenai kemampuan robot mempertahankan keseimbangan.]
-5. [Kesimpulan mengenai hasil pengujian jarak dan kecepatan.]
+1. Robot berhasil dirancang menggunakan ESP32 sebagai pusat pengendali, MPU6050 sebagai sensor pendeteksi kemiringan, serta dua modul L9110S untuk mengendalikan motor DC kiri dan kanan.
+2. Pengolahan data sensor menggunakan Complementary Filter dengan koefisien 0,99 serta Low-Pass Filter pada data gyroscope untuk memperoleh estimasi sudut yang lebih stabil.
+3. Sistem kendali PID digunakan untuk menghasilkan koreksi berdasarkan perbedaan antara sudut aktual dan titik keseimbangan robot.
+4. Penyesuaian parameter kontrol dan pengaturan PWM membantu memperoleh respons motor yang sesuai untuk mempertahankan keseimbangan robot.
+5. Berdasarkan pengujian lintasan, robot memperoleh jarak tempuh sebesar **[Jarak] meter** dengan waktu tempuh **[Waktu] detik** dan kecepatan rata-rata sebesar **[Kecepatan] m/s**.
 
 ### 8.2 Video Demonstrasi
 
 Video berikut menunjukkan hasil implementasi dan pengujian Self-Balancing Robot.
 
-**Link Video Demonstrasi:** [Masukkan Link Google Drive / YouTube]
-
 <div align="center">
 
-<!-- ==================================================== -->
-<!-- 📷 INPUT GAMBAR DI SINI: Thumbnail Video Demonstrasi -->
-<!-- Ganti path gambar dan LINK_VIDEO di bawah ini        -->
-<!-- ==================================================== -->
-
-[![Video Demonstrasi](docs/images/video-thumbnail.png)](LINK_VIDEO)
+[![Video Demonstrasi](../assets/video-thumbnail.png)](LINK_VIDEO)
 
 </div>
 
@@ -439,10 +391,9 @@ Video berikut menunjukkan hasil implementasi dan pengujian Self-Balancing Robot.
 
 | Tampak Depan | Tampak Samping | Tampak Keseluruhan |
 |:---:|:---:|:---:|
-| <img width="180" alt="Tampak Depan Robot" src="https://github.com/user-attachments/assets/aa05437c-0154-4386-8723-b2f11892c452"> | <img width="180" alt="Tampak Samping Robot" src="https://github.com/user-attachments/assets/0d24aedf-d710-4935-bab2-445304ea0086"> | <img width="180" alt="Tampak Keseluruhan Robot" src="https://github.com/user-attachments/assets/e8f05a5d-9238-45a8-a174-92668addba83"> |
+| <img width="180" alt="Tampak Depan Robot" src="../assets/depan.jpeg"> | <img width="180" alt="Tampak Samping Robot" src="../assets/samping.jpeg"> | <img width="180" alt="Tampak Keseluruhan Robot" src="../assets/keseluruhan.jpeg"> |
 
 </div>
-
 
 ---
 
@@ -451,19 +402,27 @@ Video berikut menunjukkan hasil implementasi dan pengujian Self-Balancing Robot.
 ```text
 FP-Embed-SelfBalancingRobot-Kelompok-14/
 │
-├── readme.md                      # Dokumentasi utama proyek
+├── assets/
+│   ├── depan.jpeg
+│   ├── diagram blok.png
+│   ├── diagram power management.png
+│   ├── keseluruhan.jpeg
+│   └── samping.jpeg
 │
 ├── Serial Plotter/
-│   └── readme.md                  # Laporan Final Proyek (dokumen ini)
+│   └── readme.md
 │
-├── src/                           # Kode program (firmware)
+├── src/
+│   └──main.ino
 │
-├── assets/                        # Aset pendukung (gambar, dll.)
-│
-└── test/                          # File pengujian
+└── test/
+    ├── imu_offset_test.ino
+    └──motor_pwm_test.ino
 ```
 
 ---
 
 **Self-Balancing Robot Project**  
-[ Nama Kelompok ] – [ Tahun ]
+Kelompok 14 – 2026
+
+
