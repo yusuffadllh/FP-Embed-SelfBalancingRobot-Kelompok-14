@@ -381,7 +381,7 @@ Video berikut menunjukkan hasil implementasi dan pengujian Self-Balancing Robot.
 
 <div align="center">
 
-[![Video Demonstrasi](../assets/video-thumbnail.png)](LINK_VIDEO)
+https://github.com/user-attachments/assets/054887f1-e76c-4418-924e-b726c09f81ea
 
 </div>
 
