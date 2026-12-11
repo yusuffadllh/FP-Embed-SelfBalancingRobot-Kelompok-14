@@ -244,6 +244,8 @@ Keterangan:
 
 **Parameter Filtering:**
 
+<div align="center">
+      
 | Parameter | Nilai |
 |---|---|
 | Metode filtering | Complementary Filter |
@@ -254,6 +256,8 @@ Keterangan:
 | Accelerometer Full Scale | ±2 g |
 | Sampling time | 5 ms |
 | Frekuensi I2C | 400 kHz |
+
+</div>
 
 ### 5.2 Sistem Kontrol
 
@@ -300,6 +304,8 @@ Program juga menerapkan pembatasan nilai integral (Integral Clamping) untuk menc
 
 Berikut merupakan nilai parameter default yang digunakan dalam program.
 
+<div align="center">
+
 | Parameter | Nilai |
 |---|---:|
 | Kp | 20,0 |
@@ -313,6 +319,8 @@ Berikut merupakan nilai parameter default yang digunakan dalam program.
 | Sampling time | 5 ms |
 | PWM Frequency | 5.000 Hz |
 | PWM Resolution | 8 bit |
+
+</div>
 
 #### Proses Tuning
 
