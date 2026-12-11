@@ -449,25 +449,18 @@ Video berikut menunjukkan hasil implementasi dan pengujian Self-Balancing Robot.
 ## Struktur Repository
 
 ```text
-self-balancing-robot/
+FP-Embed-SelfBalancingRobot-Kelompok-14/
 │
-├── src/
-│   └── main.ino
+├── readme.md                      # Dokumentasi utama proyek
 │
-├── docs/
-│   ├── images/
-│   │   ├── block-diagram.png
-│   │   ├── wiring-diagram.png
-│   │   ├── angle-filtering.png
-│   │   ├── balancing-response.png
-│   │   ├── front-view.jpg
-│   │   ├── side-view.jpg
-│   │   ├── final-robot.jpg
-│   │   └── video-thumbnail.png
-│   │
-│   └── datasheet/
+├── Serial Plotter/
+│   └── readme.md                  # Laporan Final Proyek (dokumen ini)
 │
-└── LICENSE
+├── src/                           # Kode program (firmware)
+│
+├── assets/                        # Aset pendukung (gambar, dll.)
+│
+└── test/                          # File pengujian
 ```
 
 ---
