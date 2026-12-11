@@ -118,7 +118,12 @@ Berikut merupakan spesifikasi komponen yang digunakan dalam pembuatan Self-Balan
 
 Gambar berikut menunjukkan arsitektur umum sistem Self-Balancing Robot.
 
+<div align="center">
 
+<p><b>Arsitektur Sistem Rangkaian</b></p>
+<img width="450" alt="diagram blok" src="https://github.com/user-attachments/assets/be2090f0-52ad-4a25-b352-bfb6c53252ca" />
+
+</div>
 
 **Alur kerja sistem:**
 
@@ -135,7 +140,9 @@ Gambar berikut menunjukkan arsitektur umum sistem Self-Balancing Robot.
 
 <div align="center">
 
-![Skematik Rangkaian](docs/images/wiring-diagram.png)
+<p><b>Skematik Rangkaian</b></p>
+<img width="450" alt="diagram power management" src="https://github.com/user-attachments/assets/49e09654-63d9-41c4-a917-256f1b5efee8" />
+
 
 </div>
 
