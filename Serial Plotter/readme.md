@@ -437,13 +437,12 @@ Video berikut menunjukkan hasil implementasi dan pengujian Self-Balancing Robot.
 
 <div align="center">
 
-| Dokumentasi | Gambar |
-|---|---|
-| Tampak depan robot | ![Tampak Depan](docs/images/front-view.jpg) |
-| Tampak samping robot | ![Tampak Samping](docs/images/side-view.jpg) |
-| Tampak keseluruhan | ![Tampak Keseluruhan](docs/images/final-robot.jpg) |
+| Tampak Depan | Tampak Samping | Tampak Keseluruhan |
+|:---:|:---:|:---:|
+| <img width="180" alt="Tampak Depan Robot" src="https://github.com/user-attachments/assets/aa05437c-0154-4386-8723-b2f11892c452"> | <img width="180" alt="Tampak Samping Robot" src="https://github.com/user-attachments/assets/0d24aedf-d710-4935-bab2-445304ea0086"> | <img width="180" alt="Tampak Keseluruhan Robot" src="https://github.com/user-attachments/assets/e8f05a5d-9238-45a8-a174-92668addba83"> |
 
 </div>
+
 
 ---
 
@@ -452,7 +451,6 @@ Video berikut menunjukkan hasil implementasi dan pengujian Self-Balancing Robot.
 ```text
 self-balancing-robot/
 │
-├── README.md
 ├── src/
 │   └── main.ino
 │
