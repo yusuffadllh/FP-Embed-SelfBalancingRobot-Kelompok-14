@@ -48,11 +48,11 @@ Tujuan dari pembuatan proyek ini adalah:
 
 | Parameter | Target |
 |---|---|
-| Kemampuan balancing | Selalu Balance |
-| Jarak tempuh | 5 meter |
-| Kecepatan maju | 10 m/s |
+| Kemampuan balancing | Seimbang secara mandiri |
+| Jarak tempuh | Minimal 5 meter |
+| Kecepatan maju | 0,5 m/s |
 | Kondisi robot | Tidak terjatuh selama pengujian |
-| Permukaan lintasan | berlantai |
+| Permukaan lintasan | Lantai datar dan rata |
 
 </div>
 
