@@ -381,7 +381,6 @@ Berdasarkan proses perancangan, implementasi, dan pengujian yang telah dilakukan
 2. Pengolahan data sensor menggunakan Complementary Filter dengan koefisien 0,99 serta Low-Pass Filter pada data gyroscope untuk memperoleh estimasi sudut yang lebih stabil.
 3. Sistem kendali PID digunakan untuk menghasilkan koreksi berdasarkan perbedaan antara sudut aktual dan titik keseimbangan robot.
 4. Penyesuaian parameter kontrol dan pengaturan PWM membantu memperoleh respons motor yang sesuai untuk mempertahankan keseimbangan robot.
-5. Berdasarkan pengujian lintasan, robot memperoleh jarak tempuh sebesar **[Jarak] meter** dengan waktu tempuh **[Waktu] detik** dan kecepatan rata-rata sebesar **[Kecepatan] m/s**.
 
 ### 8.2 Video Demonstrasi
 
